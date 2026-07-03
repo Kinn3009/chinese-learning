@@ -11,32 +11,19 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Animated Background Particles -->
   <canvas id="particleCanvas"></canvas>
 
-  <!-- Header -->
   <header id="mainHeader">
     <div class="header-content">
-      <div class="header-badge">
-        <span class="header-icon">中</span>
-      </div>
+      <div class="header-badge"><span class="header-icon">中</span></div>
       <h1>中文学习</h1>
       <p class="header-subtitle">Hành trình chinh phục tiếng Trung của bạn bắt đầu từ đây</p>
       <div class="header-stats">
-        <div class="header-stat">
-          <span class="header-stat-number" id="animLessons">0</span>
-          <span class="header-stat-label">Bài học</span>
-        </div>
+        <div class="header-stat"><span class="header-stat-number" id="animLessons">0</span><span class="header-stat-label">Bài học</span></div>
         <div class="header-stat-divider"></div>
-        <div class="header-stat">
-          <span class="header-stat-number" id="animWords">0</span>
-          <span class="header-stat-label">Từ vựng</span>
-        </div>
+        <div class="header-stat"><span class="header-stat-number" id="animWords">0</span><span class="header-stat-label">Từ vựng</span></div>
         <div class="header-stat-divider"></div>
-        <div class="header-stat">
-          <span class="header-stat-number" id="animQuiz">∞</span>
-          <span class="header-stat-label">Bài tập</span>
-        </div>
+        <div class="header-stat"><span class="header-stat-number" id="animQuiz">∞</span><span class="header-stat-label">Bài tập</span></div>
       </div>
     </div>
     <div class="header-wave">
@@ -46,7 +33,6 @@
     </div>
   </header>
 
-  <!-- Navigation -->
   <nav id="mainNav">
     <div class="nav-container">
       <button class="nav-btn active" data-section="home" onclick="showSection('home', this)">
@@ -69,13 +55,15 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Ghi chú</span>
       </button>
+      <button class="nav-btn" data-section="aichat" onclick="showSection('aichat', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>AI Phát âm</span>
+      </button>
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="container">
-
-    <!-- HOME SECTION -->
+    <!-- HOME -->
     <section id="home" class="section active">
       <div class="welcome-card glass-card fade-up">
         <div class="welcome-left">
@@ -99,101 +87,40 @@
         </div>
       </div>
 
-      <!-- Stats Cards -->
       <div class="stats-grid fade-up" style="--delay: 0.1s">
         <div class="stat-card" style="--accent: #ff6b6b">
-          <div class="stat-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          </div>
-          <div class="stat-info">
-            <strong id="totalLessons">0</strong>
-            <span>Bài học</span>
-          </div>
+          <div class="stat-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div class="stat-info"><strong id="totalLessons">0</strong><span>Bài học</span></div>
         </div>
         <div class="stat-card" style="--accent: #ffa94d">
-          <div class="stat-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </div>
-          <div class="stat-info">
-            <strong id="totalWords">0</strong>
-            <span>Từ vựng</span>
-          </div>
+          <div class="stat-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+          <div class="stat-info"><strong id="totalWords">0</strong><span>Từ vựng</span></div>
         </div>
         <div class="stat-card" style="--accent: #69db7c">
-          <div class="stat-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          </div>
-          <div class="stat-info">
-            <strong id="totalNotes">0</strong>
-            <span>Ghi chú</span>
-          </div>
+          <div class="stat-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="stat-info"><strong id="totalNotes">0</strong><span>Ghi chú</span></div>
         </div>
         <div class="stat-card" style="--accent: #748ffc">
-          <div class="stat-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          </div>
-          <div class="stat-info">
-            <strong id="quizScore">0</strong>
-            <span>Điểm quiz</span>
-          </div>
+          <div class="stat-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="stat-info"><strong id="quizScore">0</strong><span>Điểm quiz</span></div>
         </div>
       </div>
 
-      <!-- Learning Roadmap -->
       <div class="glass-card roadmap-card fade-up" style="--delay: 0.2s">
-        <h2>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Lộ trình học gợi ý
-        </h2>
+        <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Lộ trình học gợi ý</h2>
         <div class="roadmap-steps">
-          <div class="roadmap-step">
-            <div class="step-number">1</div>
-            <div class="step-content">
-              <h4>Phát âm Pinyin</h4>
-              <p>Nắm vững hệ thống phiên âm và 4 thanh điệu cơ bản</p>
-            </div>
-          </div>
-          <div class="roadmap-step">
-            <div class="step-number">2</div>
-            <div class="step-content">
-              <h4>Từ vựng cơ bản</h4>
-              <p>Học 5-10 từ mới mỗi ngày theo chủ đề</p>
-            </div>
-          </div>
-          <div class="roadmap-step">
-            <div class="step-number">3</div>
-            <div class="step-content">
-              <h4>Luyện nghe & đọc</h4>
-              <p>Nghe phát âm chuẩn và luyện đọc theo từng từ</p>
-            </div>
-          </div>
-          <div class="roadmap-step">
-            <div class="step-number">4</div>
-            <div class="step-content">
-              <h4>Làm quiz</h4>
-              <p>Kiểm tra kiến thức và ghi nhớ từ vựng hiệu quả</p>
-            </div>
-          </div>
-          <div class="roadmap-step">
-            <div class="step-number">5</div>
-            <div class="step-content">
-              <h4>Ghi chú thông minh</h4>
-              <p>Ghi lại mẫu câu, lỗi sai và từ mới để ôn tập</p>
-            </div>
-          </div>
+          <div class="roadmap-step"><div class="step-number">1</div><div class="step-content"><h4>Phát âm Pinyin</h4><p>Nắm vững hệ thống phiên âm và 4 thanh điệu cơ bản</p></div></div>
+          <div class="roadmap-step"><div class="step-number">2</div><div class="step-content"><h4>Từ vựng cơ bản</h4><p>Học 5-10 từ mới mỗi ngày theo chủ đề</p></div></div>
+          <div class="roadmap-step"><div class="step-number">3</div><div class="step-content"><h4>Luyện nghe &amp; đọc</h4><p>Nghe phát âm chuẩn và luyện đọc theo từng từ</p></div></div>
+          <div class="roadmap-step"><div class="step-number">4</div><div class="step-content"><h4>Làm quiz</h4><p>Kiểm tra kiến thức và ghi nhớ từ vựng hiệu quả</p></div></div>
+          <div class="roadmap-step"><div class="step-number">5</div><div class="step-content"><h4>Ghi chú thông minh</h4><p>Ghi lại mẫu câu, lỗi sai và từ mới để ôn tập</p></div></div>
         </div>
       </div>
 
-      <!-- Daily Word -->
       <div class="glass-card daily-word-card fade-up" style="--delay: 0.3s">
         <div class="daily-word-header">
-          <h2>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Từ vựng hôm nay
-          </h2>
-          <button class="btn btn-icon" onclick="randomDailyWord()" title="Từ khác">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          </button>
+          <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Từ vựng hôm nay</h2>
+          <button class="btn btn-icon" onclick="randomDailyWord()" title="Từ khác"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
         </div>
         <div class="daily-word-content" id="dailyWordContent">
           <div class="daily-hanzi" id="dailyHanzi">你好</div>
@@ -207,61 +134,43 @@
       </div>
     </section>
 
-    <!-- LESSONS SECTION -->
+    <!-- LESSONS -->
     <section id="lessons" class="section">
       <div class="section-header fade-up">
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          Danh sách bài học
-        </h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Danh sách bài học</h2>
         <p>Chọn bài học để bắt đầu hành trình học tiếng Trung</p>
       </div>
       <div id="lessonList" class="lesson-grid"></div>
     </section>
 
-    <!-- VOCAB SECTION -->
+    <!-- VOCAB -->
     <section id="vocab" class="section">
       <div class="section-header fade-up">
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          Từ vựng tiếng Trung
-        </h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Từ vựng tiếng Trung</h2>
         <p>Học và luyện phát âm từng từ</p>
       </div>
-
       <div class="glass-card fade-up">
         <div class="vocab-filter">
           <label for="lessonFilter">Chọn chủ đề:</label>
-          <div class="select-wrapper">
-            <select id="lessonFilter" onchange="renderVocab()">
-              <option value="all">📚 Tất cả chủ đề</option>
-            </select>
-          </div>
+          <div class="select-wrapper"><select id="lessonFilter" onchange="renderVocab()"><option value="all">📚 Tất cả chủ đề</option></select></div>
         </div>
         <div id="vocabList"></div>
       </div>
     </section>
 
-    <!-- QUIZ SECTION -->
+    <!-- QUIZ -->
     <section id="quiz" class="section">
       <div class="section-header fade-up">
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Luyện tập nhanh
-        </h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Luyện tập nhanh</h2>
         <p>Kiểm tra kiến thức và ghi nhớ từ vựng</p>
       </div>
-
       <div class="quiz-container fade-up">
-        <div class="quiz-progress-bar">
-          <div class="quiz-progress-fill" id="quizProgressFill"></div>
-        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
         <div class="quiz-score-display">
           <span class="quiz-correct-count" id="quizCorrectCount">0</span>
           <span class="quiz-score-divider">/</span>
           <span class="quiz-total-count" id="quizTotalCount">0</span>
         </div>
-
         <div class="glass-card quiz-card">
           <div class="quiz-question-label">Câu hỏi</div>
           <p id="quizQuestion" class="quiz-question"></p>
@@ -275,50 +184,26 @@
       </div>
     </section>
 
-    <!-- NOTES SECTION -->
+    <!-- NOTES -->
     <section id="notes" class="section">
       <div class="section-header fade-up">
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Ghi chú học tập
-        </h2>
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Ghi chú học tập</h2>
         <p>Lưu lại kiến thức quan trọng và ôn tập mỗi ngày</p>
       </div>
-
       <div class="glass-card fade-up">
         <h3 class="card-title">✏️ Tạo ghi chú mới</h3>
-        <div class="form-group">
-          <label for="noteTitle">Tiêu đề</label>
-          <input id="noteTitle" type="text" placeholder="VD: Cách dùng 了 trong câu..." />
+        <div class="form-group"><label for="noteTitle">Tiêu đề</label><input id="noteTitle" type="text" placeholder="VD: Cách dùng 了 trong câu..." /></div>
+        <div class="form-group"><label for="noteTag">Phân loại</label>
+          <div class="select-wrapper"><select id="noteTag">
+            <option value="Từ vựng">📝 Từ vựng</option><option value="Ngữ pháp">📖 Ngữ pháp</option><option value="Mẫu câu">💬 Mẫu câu</option><option value="Lỗi sai">⚠️ Lỗi sai</option><option value="Khác">📌 Khác</option>
+          </select></div>
         </div>
-        <div class="form-group">
-          <label for="noteTag">Phân loại</label>
-          <div class="select-wrapper">
-            <select id="noteTag">
-              <option value="Từ vựng">📝 Từ vựng</option>
-              <option value="Ngữ pháp">📖 Ngữ pháp</option>
-              <option value="Mẫu câu">💬 Mẫu câu</option>
-              <option value="Lỗi sai">⚠️ Lỗi sai</option>
-              <option value="Khác">📌 Khác</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="noteContent">Nội dung</label>
-          <textarea id="noteContent" placeholder="Viết ghi chú của bạn ở đây..."></textarea>
-        </div>
+        <div class="form-group"><label for="noteContent">Nội dung</label><textarea id="noteContent" placeholder="Viết ghi chú của bạn ở đây..."></textarea></div>
         <div class="form-actions">
-          <button class="btn btn-primary" onclick="saveNote()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            Lưu ghi chú
-          </button>
-          <button class="btn btn-secondary" onclick="exportNotes()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Xuất ghi chú
-          </button>
+          <button class="btn btn-primary" onclick="saveNote()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Lưu ghi chú</button>
+          <button class="btn btn-secondary" onclick="exportNotes()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Xuất ghi chú</button>
         </div>
       </div>
-
       <div class="glass-card fade-up" style="--delay: 0.1s">
         <h3 class="card-title">📋 Danh sách ghi chú</h3>
         <div class="search-wrapper">
@@ -328,23 +213,100 @@
         <div id="noteList"></div>
       </div>
     </section>
+
+    <!-- AI VOICE CHAT -->
+    <section id="aichat" class="section">
+      <div class="section-header fade-up">
+        <h2>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          Luyện phát âm với AI
+        </h2>
+        <p>Nói tiếng Trung — AI nhận diện, sửa lỗi phát âm và thanh điệu cho bạn</p>
+      </div>
+
+      <!-- API Key -->
+      <div class="glass-card fade-up" id="apiKeyCard">
+        <div class="api-key-header">
+          <div class="api-key-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+          <div>
+            <h3 class="card-title" style="margin-bottom: 4px">Kết nối Gemini AI</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin: 0">Nhập API Key miễn phí từ Google AI Studio để bắt đầu luyện phát âm</p>
+          </div>
+        </div>
+        <div class="api-key-form">
+          <div class="api-key-input-wrap">
+            <input id="geminiApiKey" type="password" placeholder="Dán API Key của bạn vào đây..." />
+            <button class="btn btn-icon" onclick="toggleApiKeyVisibility()" title="Hiện/ẩn key">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-primary" onclick="saveApiKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lưu &amp; Kết nối</button>
+        </div>
+        <a href="https://aistudio.google.com/apikey" target="_blank" class="api-key-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Lấy API Key miễn phí tại Google AI Studio →
+        </a>
+      </div>
+
+      <!-- Chat Container -->
+      <div class="chat-container fade-up" style="--delay: 0.1s">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-welcome">
+            <div class="chat-welcome-icon">🎙️</div>
+            <h3>Luyện phát âm tiếng Trung với AI</h3>
+            <p>Nhấn nút micro và nói tiếng Trung. AI sẽ nhận diện giọng nói, phân tích phát âm, sửa lỗi thanh điệu và đọc lại câu chuẩn cho bạn nghe.</p>
+            <div class="voice-features">
+              <div class="voice-feature"><span class="voice-feature-icon">🗣️</span><span>Nhận diện giọng nói</span></div>
+              <div class="voice-feature"><span class="voice-feature-icon">✅</span><span>Sửa lỗi phát âm</span></div>
+              <div class="voice-feature"><span class="voice-feature-icon">🔊</span><span>Đọc lại câu chuẩn</span></div>
+              <div class="voice-feature"><span class="voice-feature-icon">📝</span><span>Giải thích chi tiết</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="suggestion-chip" onclick="sendSuggestion('Hãy cho tôi một câu tiếng Trung đơn giản để luyện phát âm')">🎯 Cho câu luyện tập</button>
+          <button class="suggestion-chip" onclick="sendSuggestion('Dạy tôi cách phát âm 4 thanh điệu trong tiếng Trung')">🔤 Học thanh điệu</button>
+          <button class="suggestion-chip" onclick="sendSuggestion('Cho tôi bài luyện phát âm chào hỏi bằng tiếng Trung')">👋 Luyện chào hỏi</button>
+          <button class="suggestion-chip" onclick="sendSuggestion('Phân biệt thanh điệu giữa 妈 麻 马 骂 cho tôi')">🎵 Phân biệt thanh điệu</button>
+        </div>
+
+        <!-- Voice Recording -->
+        <div class="voice-record-area" id="voiceRecordArea">
+          <div class="voice-live-transcript" id="voiceLiveTranscript"></div>
+          <div class="voice-mic-container">
+            <div class="voice-wave-ring" id="voiceWaveRing"></div>
+            <button class="voice-mic-btn" id="voiceMicBtn" onclick="toggleVoiceRecording()">
+              <svg id="micIconDefault" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <svg id="micIconStop" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <p class="voice-mic-label" id="voiceMicLabel">Nhấn để nói tiếng Trung</p>
+          </div>
+        </div>
+
+        <!-- Text Input Fallback -->
+        <div class="chat-input-area">
+          <div class="chat-input-wrap">
+            <textarea id="chatInput" placeholder="Hoặc gõ tiếng Trung tại đây để AI sửa lỗi..." rows="1" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput()"></textarea>
+            <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" title="Gửi">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="chat-input-hint">Enter để gửi · Shift+Enter xuống dòng · Hoặc nhấn 🎙️ để nói</div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Footer -->
   <footer>
     <div class="footer-content">
-      <div class="footer-brand">
-        <span class="footer-logo">中</span>
-        <span>中文学习</span>
-      </div>
+      <div class="footer-brand"><span class="footer-logo">中</span><span>中文学习</span></div>
       <p>Trang web học tiếng Trung cơ bản — Thiết kế với ❤️</p>
       <p class="footer-copy">© 2026 Chinese Learning. All rights reserved.</p>
     </div>
   </footer>
 
-  <!-- Toast notification -->
   <div id="toast" class="toast"></div>
-
   <script src="app.js"></script>
 </body>
 </html>
