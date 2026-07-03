@@ -558,17 +558,6 @@ function randomDailyWord() {
   }, 200);
 }
 
-  content.style.transform = "translateY(10px)";
-
-  setTimeout(() => {
-    hanziEl.textContent = word.hanzi;
-    pinyinEl.textContent = word.pinyin;
-    meaningEl.textContent = word.meaning;
-    content.style.opacity = "1";
-    content.style.transform = "translateY(0)";
-  }, 200);
-}
-
 // =====================================================
 // TOAST NOTIFICATIONS
 // =====================================================
