@@ -3,6 +3,286 @@
    ===================================================== */
 
 // =====================================================
+// ACCOUNT MANAGER
+// =====================================================
+let currentUser = null; // { username, displayName }
+
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getAccounts() {
+  return JSON.parse(localStorage.getItem('chinese_accounts') || '[]');
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem('chinese_accounts', JSON.stringify(accounts));
+}
+
+function getUserDataKey(username) {
+  return `chinese_data_${username}`;
+}
+
+function getUserData(username) {
+  const key = getUserDataKey(username);
+  const defaultData = {
+    notes: [],
+    quizCorrect: 0,
+    quizTotal: 0,
+    geminiApiKey: ''
+  };
+  return JSON.parse(localStorage.getItem(key) || JSON.stringify(defaultData));
+}
+
+function saveUserData(username, data) {
+  localStorage.setItem(getUserDataKey(username), JSON.stringify(data));
+}
+
+function showAuthError(cardId, message) {
+  const card = document.getElementById(cardId);
+  // Remove existing error
+  const existing = card.querySelector('.auth-error');
+  if (existing) existing.remove();
+
+  const errorDiv = document.createElement('div');
+  errorDiv.className = 'auth-error';
+  errorDiv.textContent = message;
+  card.querySelector('.auth-form').prepend(errorDiv);
+
+  setTimeout(() => {
+    if (errorDiv.parentNode) errorDiv.remove();
+  }, 4000);
+}
+
+function switchAuthCard(target) {
+  const loginCard = document.getElementById('loginCard');
+  const registerCard = document.getElementById('registerCard');
+
+  if (target === 'register') {
+    loginCard.style.display = 'none';
+    registerCard.style.display = 'block';
+    registerCard.style.animation = 'authCardSlide 0.4s ease-out';
+  } else {
+    registerCard.style.display = 'none';
+    loginCard.style.display = 'block';
+    loginCard.style.animation = 'authCardSlide 0.4s ease-out';
+  }
+}
+
+async function handleRegister() {
+  const displayName = document.getElementById('registerDisplayName').value.trim();
+  const username = document.getElementById('registerUsername').value.trim().toLowerCase();
+  const password = document.getElementById('registerPassword').value;
+  const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+
+  if (!displayName || !username || !password) {
+    showAuthError('registerCard', 'Vui lòng điền đầy đủ thông tin.');
+    return;
+  }
+
+  if (username.length < 3) {
+    showAuthError('registerCard', 'Tên đăng nhập cần ít nhất 3 ký tự.');
+    return;
+  }
+
+  if (password.length < 4) {
+    showAuthError('registerCard', 'Mật khẩu cần ít nhất 4 ký tự.');
+    return;
+  }
+
+  if (password !== passwordConfirm) {
+    showAuthError('registerCard', 'Mật khẩu xác nhận không khớp.');
+    return;
+  }
+
+  const accounts = getAccounts();
+  if (accounts.find(acc => acc.username === username)) {
+    showAuthError('registerCard', 'Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.');
+    return;
+  }
+
+  const hashedPassword = await hashPassword(password);
+
+  accounts.push({
+    username,
+    displayName,
+    passwordHash: hashedPassword,
+    createdAt: new Date().toISOString()
+  });
+
+  saveAccounts(accounts);
+
+  // Create default user data
+  saveUserData(username, {
+    notes: [],
+    quizCorrect: 0,
+    quizTotal: 0,
+    geminiApiKey: ''
+  });
+
+  // Auto-login after registration
+  loginUser(username, displayName);
+}
+
+async function handleLogin() {
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+
+  if (!username || !password) {
+    showAuthError('loginCard', 'Vui lòng nhập tên đăng nhập và mật khẩu.');
+    return;
+  }
+
+  const accounts = getAccounts();
+  const account = accounts.find(acc => acc.username === username);
+
+  if (!account) {
+    showAuthError('loginCard', 'Tài khoản không tồn tại.');
+    return;
+  }
+
+  const hashedPassword = await hashPassword(password);
+  if (account.passwordHash !== hashedPassword) {
+    showAuthError('loginCard', 'Mật khẩu không đúng.');
+    return;
+  }
+
+  loginUser(username, account.displayName);
+}
+
+function loginUser(username, displayName) {
+  currentUser = { username, displayName };
+  localStorage.setItem('chinese_current_user', JSON.stringify(currentUser));
+
+  // Load user-specific data
+  const userData = getUserData(username);
+  notes = userData.notes || [];
+  quizCorrect = userData.quizCorrect || 0;
+  quizTotal = userData.quizTotal || 0;
+  geminiApiKey = userData.geminiApiKey || '';
+
+  // Update UI
+  updateUserMenuUI();
+
+  // Hide auth modal
+  document.getElementById('authScreen').style.display = 'none';
+
+  // Show avatar, hide login button
+  document.getElementById('userLoginBtn').style.display = 'none';
+  document.getElementById('userAvatarBtn').style.display = 'flex';
+
+  // Refresh app views with user data
+  renderNotes();
+  updateStats();
+  checkApiKeySetup();
+
+  // Update quiz display
+  document.getElementById('quizCorrectCount').textContent = quizCorrect;
+  document.getElementById('quizTotalCount').textContent = quizTotal;
+  document.getElementById('quizScore').textContent = quizCorrect;
+
+  showToast(`🎉 Chào mừng ${displayName}!`, 'success');
+}
+
+function handleLogout() {
+  // Save current data before logout
+  if (currentUser) {
+    saveCurrentUserData();
+  }
+
+  currentUser = null;
+  localStorage.removeItem('chinese_current_user');
+
+  // Reset state
+  notes = [];
+  quizCorrect = 0;
+  quizTotal = 0;
+  geminiApiKey = '';
+
+  // Close dropdown
+  document.getElementById('userDropdown').classList.remove('show');
+
+  // Show login button, hide avatar
+  document.getElementById('userLoginBtn').style.display = 'flex';
+  document.getElementById('userAvatarBtn').style.display = 'none';
+
+  // Refresh views
+  renderNotes();
+  updateStats();
+
+  showToast('👋 Đã đăng xuất.', 'success');
+}
+
+function saveCurrentUserData() {
+  if (!currentUser) return;
+  saveUserData(currentUser.username, {
+    notes,
+    quizCorrect,
+    quizTotal,
+    geminiApiKey
+  });
+}
+
+function updateUserMenuUI() {
+  if (!currentUser) return;
+  const letter = currentUser.displayName.charAt(0).toUpperCase();
+  document.getElementById('userAvatarLetter').textContent = letter;
+  document.getElementById('dropdownAvatarLetter').textContent = letter;
+  document.getElementById('dropdownDisplayName').textContent = currentUser.displayName;
+  document.getElementById('dropdownUsername').textContent = '@' + currentUser.username;
+}
+
+function toggleUserMenu() {
+  const dropdown = document.getElementById('userDropdown');
+  dropdown.classList.toggle('show');
+}
+
+function openAuthModal() {
+  const authScreen = document.getElementById('authScreen');
+  authScreen.style.display = 'flex';
+  // Reset to login card
+  switchAuthCard('login');
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginUsername').focus();
+}
+
+function closeAuthModal() {
+  document.getElementById('authScreen').style.display = 'none';
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  const userMenu = document.getElementById('userMenu');
+  if (userMenu && !userMenu.contains(e.target)) {
+    document.getElementById('userDropdown').classList.remove('show');
+  }
+});
+
+function tryAutoLogin() {
+  const savedUser = localStorage.getItem('chinese_current_user');
+  if (savedUser) {
+    try {
+      const user = JSON.parse(savedUser);
+      // Verify account still exists
+      const accounts = getAccounts();
+      const account = accounts.find(acc => acc.username === user.username);
+      if (account) {
+        loginUser(user.username, account.displayName);
+        return true;
+      }
+    } catch (e) {
+      console.error('Auto-login failed:', e);
+    }
+  }
+  return false;
+}
+
+// =====================================================
 // DATA
 // =====================================================
 const lessons = [
@@ -540,7 +820,7 @@ const lessons = [
   }
 ];
 
-let notes = JSON.parse(localStorage.getItem("chinese_notes")) || [];
+let notes = [];
 let quizCorrect = 0;
 let quizTotal = 0;
 
@@ -847,6 +1127,7 @@ function checkAnswer(button, selected, correct) {
 
   // Update home stat
   document.getElementById("quizScore").textContent = quizCorrect;
+  saveCurrentUserData();
 }
 
 // =====================================================
@@ -871,7 +1152,7 @@ function saveNote() {
   };
 
   notes.unshift(note);
-  localStorage.setItem("chinese_notes", JSON.stringify(notes));
+  saveCurrentUserData();
 
   document.getElementById("noteTitle").value = "";
   document.getElementById("noteContent").value = "";
@@ -935,7 +1216,7 @@ function deleteNote(id) {
   if (!confirm("Bạn có chắc muốn xóa ghi chú này không?")) return;
 
   notes = notes.filter(note => note.id !== id);
-  localStorage.setItem("chinese_notes", JSON.stringify(notes));
+  saveCurrentUserData();
 
   renderNotes();
   updateStats();
@@ -1049,7 +1330,7 @@ function showToast(message, type = "success") {
 // =====================================================
 // AI VOICE CHAT & PRONUNCIATION LOGIC
 // =====================================================
-let geminiApiKey = localStorage.getItem("gemini_api_key") || "";
+let geminiApiKey = "";
 let isRecording = false;
 let recognition = null;
 
@@ -1150,7 +1431,7 @@ function saveApiKey() {
   }
 
   geminiApiKey = keyInput;
-  localStorage.setItem("gemini_api_key", keyInput);
+  saveCurrentUserData();
   document.getElementById("apiKeyCard").style.display = "none";
   showToast("Kết nối Gemini AI thành công!", "success");
 }
@@ -1375,5 +1656,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if (dailyContent) {
     dailyContent.style.transition = "opacity 0.3s ease, transform 0.3s ease";
   }
+
+  // Try auto-login silently (app content is always visible)
+  tryAutoLogin();
+
+  // Enter key support for auth forms
+  document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLogin();
+  });
+  document.getElementById('loginUsername').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLogin();
+  });
+  document.getElementById('registerPasswordConfirm').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleRegister();
+  });
 });
 
