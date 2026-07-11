@@ -1328,9 +1328,8 @@ function showToast(message, type = "success") {
 }
 
 // =====================================================
-// AI VOICE CHAT & PRONUNCIATION LOGIC
+// VOICE PRONUNCIATION PRACTICE (FREE — No API needed)
 // =====================================================
-let geminiApiKey = "";
 let isRecording = false;
 let recognition = null;
 
@@ -1400,13 +1399,6 @@ function stopRecordingUI() {
 }
 
 function toggleVoiceRecording() {
-  if (!geminiApiKey) {
-    showToast("Vui lòng kết nối Gemini API Key trước!", "error");
-    showSection("aichat", document.querySelector('[data-section="aichat"]'));
-    document.getElementById("geminiApiKey").focus();
-    return;
-  }
-
   initSpeechRecognition();
   if (!recognition) return;
 
@@ -1422,118 +1414,100 @@ function toggleVoiceRecording() {
   }
 }
 
-// Gemini API Key Management
-function maskApiKey(key) {
-  if (!key) return '****';
-  if (key.length <= 8) return '****' + key.slice(-4);
-  return key.slice(0, 4) + '····' + key.slice(-4);
-}
+// =====================================================
+// LOCAL PRONUNCIATION ANALYSIS (FREE — No API needed)
+// =====================================================
+function calculateSimilarity(spoken, target) {
+  if (spoken === target) return 100;
 
-function showApiKeyFormView() {
-  document.getElementById("apiKeyFormView").style.display = "block";
-  document.getElementById("apiKeyConnectedView").style.display = "none";
-}
+  const chars1 = [...spoken];
+  const chars2 = [...target];
+  const maxLen = Math.max(chars1.length, chars2.length);
+  if (maxLen === 0) return 0;
 
-function showApiKeyConnectedView() {
-  document.getElementById("apiKeyFormView").style.display = "none";
-  document.getElementById("apiKeyConnectedView").style.display = "block";
-  document.getElementById("apiKeyMasked").textContent = "API Key: " + maskApiKey(geminiApiKey);
-}
-
-function saveApiKey() {
-  const keyInput = document.getElementById("geminiApiKey").value.trim();
-  if (!keyInput) {
-    showToast("Vui lòng điền API Key!", "error");
-    return;
-  }
-
-  geminiApiKey = keyInput;
-  saveCurrentUserData();
-  showApiKeyConnectedView();
-  showToast("✅ Kết nối Gemini AI thành công!", "success");
-}
-
-function disconnectApiKey() {
-  if (!confirm("Bạn có chắc muốn ngắt kết nối API Key không?")) return;
-  geminiApiKey = "";
-  document.getElementById("geminiApiKey").value = "";
-  saveCurrentUserData();
-  showApiKeyFormView();
-  showToast("🔌 Đã ngắt kết nối Gemini AI.", "success");
-}
-
-function showChangeApiKey() {
-  showApiKeyFormView();
-  document.getElementById("geminiApiKey").value = geminiApiKey;
-  document.getElementById("geminiApiKey").focus();
-  document.getElementById("geminiApiKey").select();
-}
-
-async function testApiKey() {
-  if (!geminiApiKey) {
-    showToast("Chưa có API Key để kiểm tra!", "error");
-    return;
-  }
-
-  const btn = document.getElementById("testApiKeyBtn");
-  const originalHTML = btn.innerHTML;
-  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Đang kiểm tra...';
-  btn.disabled = true;
-
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "Say hello in one word" }] }]
-      })
-    });
-
-    if (response.ok) {
-      showToast("✅ API Key hoạt động tốt! Kết nối thành công.", "success");
-    } else if (response.status === 400) {
-      showToast("❌ API Key không hợp lệ. Vui lòng kiểm tra lại.", "error");
-    } else if (response.status === 403) {
-      showToast("🚫 API Key bị từ chối. Kiểm tra quyền truy cập.", "error");
-    } else if (response.status === 429) {
-      showToast("⏳ Vượt quá giới hạn request. Hãy thử lại sau.", "error");
-    } else {
-      showToast(`⚠️ Lỗi ${response.status}: ${response.statusText}`, "error");
+  // Count character overlap
+  let matchCount = 0;
+  const used = new Array(chars2.length).fill(false);
+  for (const ch of chars1) {
+    const idx = chars2.findIndex((c, i) => c === ch && !used[i]);
+    if (idx !== -1) {
+      matchCount++;
+      used[idx] = true;
     }
-  } catch (error) {
-    showToast("🌐 Không thể kết nối mạng. Kiểm tra kết nối Internet.", "error");
-  } finally {
-    btn.innerHTML = originalHTML;
-    btn.disabled = false;
   }
+
+  // Position-based bonus
+  let positionMatch = 0;
+  for (let i = 0; i < Math.min(chars1.length, chars2.length); i++) {
+    if (chars1[i] === chars2[i]) positionMatch++;
+  }
+
+  // Length penalty
+  const lenDiff = Math.abs(chars1.length - chars2.length);
+  const lenPenalty = Math.min(lenDiff * 5, 20);
+
+  const charScore = (matchCount / maxLen) * 55;
+  const posScore = (positionMatch / maxLen) * 45;
+
+  return Math.max(0, Math.round(charScore + posScore - lenPenalty));
 }
 
-function toggleApiKeyVisibility() {
-  const input = document.getElementById("geminiApiKey");
-  const icon = document.getElementById("eyeIcon");
-  if (input.type === "password") {
-    input.type = "text";
-    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
-  } else {
-    input.type = "password";
-    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+function findBestMatch(spokenText) {
+  const allWords = getAllWords();
+
+  // Exact match
+  const exact = allWords.find(w => w.hanzi === spokenText);
+  if (exact) return { word: exact, score: 100 };
+
+  // Contains match (spoken text contains a word or vice versa)
+  const containsMatch = allWords.find(w => spokenText.includes(w.hanzi) || w.hanzi.includes(spokenText));
+  if (containsMatch) {
+    const score = calculateSimilarity(spokenText, containsMatch.hanzi);
+    return { word: containsMatch, score: Math.max(score, 70) };
   }
+
+  // Best similarity match
+  let bestMatch = null;
+  let bestScore = 0;
+
+  for (const word of allWords) {
+    const score = calculateSimilarity(spokenText, word.hanzi);
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = word;
+    }
+  }
+
+  return bestMatch ? { word: bestMatch, score: bestScore } : null;
 }
 
-function checkApiKeySetup() {
-  if (geminiApiKey) {
-    showApiKeyConnectedView();
-  } else {
-    showApiKeyFormView();
+function getScoreComment(score) {
+  if (score >= 100) return "Hoàn hảo! Phát âm chuẩn xác!";
+  if (score >= 85) return "Rất tốt! Phát âm gần như chuẩn.";
+  if (score >= 70) return "Khá tốt! Cần luyện thêm một chút.";
+  if (score >= 50) return "Tạm được, hãy nghe lại và luyện thêm nhé.";
+  if (score >= 30) return "Cần cải thiện. Hãy nghe phát âm chuẩn và thử lại.";
+  return "Chưa rõ, hãy nói chậm và rõ hơn rồi thử lại nhé.";
+}
+
+function getScoreDetails(score, spoken, matchedWord) {
+  const details = [];
+  if (spoken !== matchedWord.hanzi) {
+    details.push(`Bạn nói: "${spoken}" → Từ chuẩn: "${matchedWord.hanzi}"`);
   }
+  if (score < 100 && spoken.length !== matchedWord.hanzi.length) {
+    details.push(`Số ký tự: bạn nói ${[...spoken].length} chữ, chuẩn là ${[...matchedWord.hanzi].length} chữ`);
+  }
+  if (score < 70) {
+    details.push(`💡 Mẹo: Nghe phát âm chuẩn rồi nhắc lại chậm rãi`);
+  }
+  return details.join('\n');
 }
 
 // Message handling
 function appendChatMessage(sender, text, feedback = null) {
   const messagesContainer = document.getElementById("chatMessages");
-  
-  // Remove welcome guide if message is added
+
   const welcome = messagesContainer.querySelector(".chat-welcome");
   if (welcome) welcome.remove();
 
@@ -1541,7 +1515,7 @@ function appendChatMessage(sender, text, feedback = null) {
   msgDiv.className = `chat-msg ${sender}`;
 
   let bubbleHTML = `<div class="msg-bubble">${text}`;
-  
+
   if (feedback) {
     let scoreClass = "score-improve";
     if (feedback.score >= 85) scoreClass = "score-excellent";
@@ -1562,154 +1536,93 @@ function appendChatMessage(sender, text, feedback = null) {
   messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
 
-// Call Gemini API
-async function askGemini(promptText) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
-
-  let response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
-    });
-  } catch (networkError) {
-    throw new Error("Không thể kết nối mạng. Hãy kiểm tra kết nối Internet của bạn.");
-  }
-
-  if (!response.ok) {
-    if (response.status === 400) {
-      throw new Error("API Key không hợp lệ. Hãy vào phần quản lý API Key để kiểm tra hoặc đổi key mới.");
-    } else if (response.status === 403) {
-      throw new Error("API Key bị từ chối quyền truy cập. Hãy tạo key mới tại Google AI Studio.");
-    } else if (response.status === 429) {
-      throw new Error("Vượt quá giới hạn request miễn phí. Hãy đợi 1 phút rồi thử lại.");
-    } else {
-      throw new Error(`Lỗi máy chủ (${response.status}). Hãy thử lại sau hoặc kiểm tra API Key.`);
-    }
-  }
-
-  const data = await response.json();
-
-  if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-    throw new Error("AI không trả về kết quả hợp lệ. Hãy thử lại.");
-  }
-
-  const textResponse = data.candidates[0].content.parts[0].text;
-  try {
-    return JSON.parse(textResponse);
-  } catch (parseError) {
-    throw new Error("Không thể xử lý phản hồi từ AI. Hãy thử lại.");
-  }
-}
-
-async function sendVoiceMessage(spokenText) {
+// Process spoken voice input (FREE — local analysis)
+function sendVoiceMessage(spokenText) {
   appendChatMessage("user", spokenText);
 
-  // Add temporary loading indicator
-  const loadingId = "loading-" + Date.now();
-  appendChatMessage("ai", "正在 analyze Phát âm của bạn...", null);
-  const loadingMsg = document.getElementById("chatMessages").lastChild;
-  loadingMsg.id = loadingId;
+  const result = findBestMatch(spokenText);
 
-  // AI analysis prompt for checking pronunciation
-  const systemPrompt = `
-  You are an expert Chinese teacher evaluating the user's spoken Chinese: "${spokenText}".
-  Compare it to correct standard Mandarin and provide feedback in Vietnamese.
-  Return a JSON object matching this structure EXACTLY:
-  {
-    "correct_mandarin": "The standard Chinese representation of what they probably meant",
-    "pinyin": "pinyin of the standard Chinese",
-    "translation": "Vietnamese translation",
-    "score": 85, // out of 100
-    "comment": "Một nhận xét ngắn gọn và động viên bằng tiếng Việt về phát âm/thanh điệu của họ",
-    "details": "Chi tiết sửa lỗi phát âm hoặc gợi ý bằng tiếng Việt nếu có"
-  }
-  Make sure it is clean JSON.
-  `;
+  if (result && result.score >= 20) {
+    const word = result.word;
+    const score = result.score;
 
-  try {
-    const aiFeedback = await askGemini(systemPrompt);
-    
-    // Remove loading indicator
-    document.getElementById(loadingId).remove();
-
-    // Prepare response
-    const textResp = `Hệ thống nhận diện bạn vừa nói: <strong>${spokenText}</strong><br>
-    Câu chuẩn: <strong>${aiFeedback.correct_mandarin}</strong> (${aiFeedback.pinyin})<br>
-    Nghĩa: ${aiFeedback.translation}`;
+    const textResp = `Nhận diện: <strong>${spokenText}</strong><br>
+    Từ chuẩn: <strong>${word.hanzi}</strong> (${word.pinyin})<br>
+    Nghĩa: ${word.meaning}`;
 
     appendChatMessage("ai", textResp, {
-      score: aiFeedback.score,
-      comment: aiFeedback.comment,
-      details: aiFeedback.details
+      score: score,
+      comment: getScoreComment(score),
+      details: getScoreDetails(score, spokenText, word)
     });
 
-    // Speak correct pronunciation
-    speakChinese(aiFeedback.correct_mandarin);
-
-  } catch (error) {
-    document.getElementById(loadingId).remove();
-    appendChatMessage("ai", "Lỗi: " + error.message);
+    // Read the correct pronunciation
+    speakChinese(word.hanzi);
+  } else {
+    appendChatMessage("ai", `Nhận diện: <strong>${spokenText}</strong><br><br>Không tìm thấy từ phù hợp trong kho từ vựng. Hãy thử nói một từ hoặc câu đơn giản hơn, hoặc bấm "Luyện từ ngẫu nhiên" để lấy từ luyện tập.`);
   }
 }
 
-async function sendMessage() {
+// Process text input (FREE — local analysis)
+function sendMessage() {
   const input = document.getElementById("chatInput");
   const text = input.value.trim();
   if (!text) return;
-
-  if (!geminiApiKey) {
-    showToast("Vui lòng kết nối Gemini API Key trước!", "error");
-    return;
-  }
 
   input.value = "";
   autoResizeChatInput();
   appendChatMessage("user", text);
 
-  const loadingId = "loading-" + Date.now();
-  appendChatMessage("ai", "Đang suy nghĩ...", null);
-  const loadingMsg = document.getElementById("chatMessages").lastChild;
-  loadingMsg.id = loadingId;
+  const result = findBestMatch(text);
 
-  const systemPrompt = `
-  You are a Chinese pronunciation and grammar corrector. The user input: "${text}".
-  If the text is Vietnamese or requesting learning help, act as a tutor and reply in Vietnamese.
-  If it contains Chinese, correct any grammar or tone issues, translate to Vietnamese, provide pinyin.
-  Return a JSON object matching this structure:
-  {
-    "correct_mandarin": "Corrected standard Chinese text",
-    "pinyin": "pinyin of corrected text",
-    "translation": "Vietnamese translation",
-    "score": 100, // score their sentence out of 100
-    "comment": "Lời khuyên ngắn bằng tiếng Việt",
-    "details": "Giải thích ngữ pháp/từ vựng chi tiết"
-  }
-  `;
+  if (result && result.score >= 20) {
+    const word = result.word;
+    const score = result.score;
 
-  try {
-    const aiFeedback = await askGemini(systemPrompt);
-    document.getElementById(loadingId).remove();
-
-    const textResp = `Câu chuẩn: <strong>${aiFeedback.correct_mandarin}</strong> (${aiFeedback.pinyin})<br>
-    Nghĩa: ${aiFeedback.translation}`;
+    const textResp = `Từ chuẩn: <strong>${word.hanzi}</strong> (${word.pinyin})<br>
+    Nghĩa: ${word.meaning}`;
 
     appendChatMessage("ai", textResp, {
-      score: aiFeedback.score,
-      comment: aiFeedback.comment,
-      details: aiFeedback.details
+      score: score,
+      comment: getScoreComment(score),
+      details: getScoreDetails(score, text, word)
     });
 
-    speakChinese(aiFeedback.correct_mandarin);
-
-  } catch (error) {
-    document.getElementById(loadingId).remove();
-    appendChatMessage("ai", "Lỗi: " + error.message);
+    speakChinese(word.hanzi);
+  } else {
+    appendChatMessage("ai", `Không tìm thấy từ "<strong>${text}</strong>" trong kho từ vựng.<br>Hãy thử gõ một từ tiếng Trung có trong bài học.`);
   }
+}
+
+// Practice functions for suggestion chips
+function practiceRandomWord() {
+  const words = getAllWords();
+  const word = words[Math.floor(Math.random() * words.length)];
+  showPracticeTarget(word);
+}
+
+function practiceLesson(lessonId) {
+  const lesson = lessons.find(l => l.id === lessonId);
+  if (!lesson) return;
+  const word = lesson.words[Math.floor(Math.random() * lesson.words.length)];
+  showPracticeTarget(word);
+}
+
+function showPracticeTarget(word) {
+  const targetEl = document.getElementById("voicePracticeTarget");
+  targetEl.innerHTML = `
+    <div class="practice-target-card">
+      <span class="practice-label">Hãy nói từ này:</span>
+      <span class="practice-hanzi">${word.hanzi}</span>
+      <span class="practice-pinyin">${word.pinyin}</span>
+      <span class="practice-meaning">${word.meaning}</span>
+      <button class="btn btn-outline btn-sm" onclick="speakChinese('${word.hanzi}')" style="margin-top: 8px">
+        🔊 Nghe phát âm chuẩn
+      </button>
+    </div>
+  `;
+
+  appendChatMessage("ai", `🎯 Hãy luyện phát âm từ: <strong>${word.hanzi}</strong> (${word.pinyin}) — ${word.meaning}<br><br>Nhấn 🔊 để nghe phát âm chuẩn, rồi nhấn 🎙️ để nói theo!`);
 }
 
 function handleChatKeydown(event) {
@@ -1725,12 +1638,6 @@ function autoResizeChatInput() {
   input.style.height = (input.scrollHeight) + "px";
 }
 
-function sendSuggestion(text) {
-  document.getElementById("chatInput").value = text;
-  autoResizeChatInput();
-  sendMessage();
-}
-
 // =====================================================
 // INITIALIZATION
 // =====================================================
@@ -1742,7 +1649,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderNotes();
   updateStats();
   randomDailyWord();
-  checkApiKeySetup();
 
   // Add smooth transition to daily word content
   const dailyContent = document.getElementById("dailyWordContent");

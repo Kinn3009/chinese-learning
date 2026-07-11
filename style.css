@@ -1821,6 +1821,54 @@ footer p {
   font-weight: 500;
 }
 
+/* Practice Target Card */
+.voice-practice-target {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.practice-target-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 24px;
+  background: rgba(255, 159, 67, 0.06);
+  border: 1px solid rgba(255, 159, 67, 0.15);
+  border-radius: var(--border-radius-sm);
+  animation: fadeUp 0.4s ease forwards;
+}
+
+.practice-label {
+  font-size: 12px;
+  color: var(--accent-orange);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.practice-hanzi {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 42px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent-orange));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.practice-pinyin {
+  font-size: 16px;
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.practice-meaning {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
 /* API Key Card Styling */
 .api-key-header {
   display: flex;

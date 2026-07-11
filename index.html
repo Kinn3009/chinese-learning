@@ -312,67 +312,9 @@
       <div class="section-header fade-up">
         <h2>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          Luyện phát âm với AI
+          Luyện phát âm miễn phí
         </h2>
-        <p>Nói tiếng Trung — AI nhận diện, sửa lỗi phát âm và thanh điệu cho bạn</p>
-      </div>
-
-      <!-- API Key -->
-      <div class="glass-card fade-up" id="apiKeyCard">
-        <!-- State 1: Form nhập key -->
-        <div id="apiKeyFormView">
-          <div class="api-key-header">
-            <div class="api-key-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-            <div>
-              <h3 class="card-title" style="margin-bottom: 4px">Kết nối Gemini AI</h3>
-              <p style="color: var(--text-secondary); font-size: 14px; margin: 0">Nhập API Key miễn phí từ Google AI Studio để bắt đầu luyện phát âm</p>
-            </div>
-          </div>
-          <div class="api-key-form">
-            <div class="api-key-input-wrap">
-              <input id="geminiApiKey" type="password" placeholder="Dán API Key của bạn vào đây..." />
-              <button class="btn btn-icon" onclick="toggleApiKeyVisibility()" title="Hiện/ẩn key">
-                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-            <button class="btn btn-primary" onclick="saveApiKey()" id="saveApiKeyBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lưu &amp; Kết nối</button>
-          </div>
-          <div class="api-key-bottom-row">
-            <a href="https://aistudio.google.com/apikey" target="_blank" class="api-key-link">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              Lấy API Key miễn phí tại Google AI Studio →
-            </a>
-          </div>
-        </div>
-
-        <!-- State 2: Đã kết nối -->
-        <div id="apiKeyConnectedView" style="display: none;">
-          <div class="api-key-connected">
-            <div class="api-key-connected-left">
-              <div class="api-key-status-icon connected">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              </div>
-              <div class="api-key-status-info">
-                <span class="api-key-status-label">Gemini AI đã kết nối</span>
-                <span class="api-key-status-detail" id="apiKeyMasked">API Key: ****</span>
-              </div>
-            </div>
-            <div class="api-key-connected-actions">
-              <button class="btn btn-secondary btn-sm" onclick="testApiKey()" id="testApiKeyBtn" title="Kiểm tra kết nối">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                Kiểm tra
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="showChangeApiKey()" title="Đổi API Key">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                Đổi Key
-              </button>
-              <button class="btn btn-danger btn-sm" onclick="disconnectApiKey()" title="Ngắt kết nối">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-                Ngắt
-              </button>
-            </div>
-          </div>
-        </div>
+        <p>Nói tiếng Trung — hệ thống tự động nhận diện, so sánh và sửa phát âm cho bạn (không cần đăng ký)</p>
       </div>
 
       <!-- Chat Container -->
@@ -380,26 +322,27 @@
         <div class="chat-messages" id="chatMessages">
           <div class="chat-welcome">
             <div class="chat-welcome-icon">🎙️</div>
-            <h3>Luyện phát âm tiếng Trung với AI</h3>
-            <p>Nhấn nút micro và nói tiếng Trung. AI sẽ nhận diện giọng nói, phân tích phát âm, sửa lỗi thanh điệu và đọc lại câu chuẩn cho bạn nghe.</p>
+            <h3>Luyện phát âm tiếng Trung — Miễn phí 100%</h3>
+            <p>Nhấn nút micro và nói tiếng Trung. Hệ thống sẽ tự động nhận diện giọng nói, so sánh với từ vựng chuẩn và cho bạn biết kết quả ngay lập tức.</p>
             <div class="voice-features">
               <div class="voice-feature"><span class="voice-feature-icon">🗣️</span><span>Nhận diện giọng nói</span></div>
-              <div class="voice-feature"><span class="voice-feature-icon">✅</span><span>Sửa lỗi phát âm</span></div>
+              <div class="voice-feature"><span class="voice-feature-icon">✅</span><span>So sánh với từ chuẩn</span></div>
               <div class="voice-feature"><span class="voice-feature-icon">🔊</span><span>Đọc lại câu chuẩn</span></div>
-              <div class="voice-feature"><span class="voice-feature-icon">📝</span><span>Giải thích chi tiết</span></div>
+              <div class="voice-feature"><span class="voice-feature-icon">🆓</span><span>Hoàn toàn miễn phí</span></div>
             </div>
           </div>
         </div>
 
         <div class="chat-suggestions" id="chatSuggestions">
-          <button class="suggestion-chip" onclick="sendSuggestion('Hãy cho tôi một câu tiếng Trung đơn giản để luyện phát âm')">🎯 Cho câu luyện tập</button>
-          <button class="suggestion-chip" onclick="sendSuggestion('Dạy tôi cách phát âm 4 thanh điệu trong tiếng Trung')">🔤 Học thanh điệu</button>
-          <button class="suggestion-chip" onclick="sendSuggestion('Cho tôi bài luyện phát âm chào hỏi bằng tiếng Trung')">👋 Luyện chào hỏi</button>
-          <button class="suggestion-chip" onclick="sendSuggestion('Phân biệt thanh điệu giữa 妈 麻 马 骂 cho tôi')">🎵 Phân biệt thanh điệu</button>
+          <button class="suggestion-chip" onclick="practiceRandomWord()">🎯 Luyện từ ngẫu nhiên</button>
+          <button class="suggestion-chip" onclick="practiceLesson(1)">👋 Luyện chào hỏi</button>
+          <button class="suggestion-chip" onclick="practiceLesson(3)">🔢 Luyện số đếm</button>
+          <button class="suggestion-chip" onclick="practiceLesson(7)">🍜 Luyện đồ ăn</button>
         </div>
 
         <!-- Voice Recording -->
         <div class="voice-record-area" id="voiceRecordArea">
+          <div class="voice-practice-target" id="voicePracticeTarget"></div>
           <div class="voice-live-transcript" id="voiceLiveTranscript"></div>
           <div class="voice-mic-container">
             <div class="voice-wave-ring" id="voiceWaveRing"></div>
@@ -414,7 +357,7 @@
         <!-- Text Input Fallback -->
         <div class="chat-input-area">
           <div class="chat-input-wrap">
-            <textarea id="chatInput" placeholder="Hoặc gõ tiếng Trung tại đây để AI sửa lỗi..." rows="1" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput()"></textarea>
+            <textarea id="chatInput" placeholder="Hoặc gõ tiếng Trung tại đây để kiểm tra..." rows="1" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput()"></textarea>
             <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" title="Gửi">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
