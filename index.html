@@ -319,26 +319,60 @@
 
       <!-- API Key -->
       <div class="glass-card fade-up" id="apiKeyCard">
-        <div class="api-key-header">
-          <div class="api-key-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-          <div>
-            <h3 class="card-title" style="margin-bottom: 4px">Kết nối Gemini AI</h3>
-            <p style="color: var(--text-secondary); font-size: 14px; margin: 0">Nhập API Key miễn phí từ Google AI Studio để bắt đầu luyện phát âm</p>
+        <!-- State 1: Form nhập key -->
+        <div id="apiKeyFormView">
+          <div class="api-key-header">
+            <div class="api-key-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+            <div>
+              <h3 class="card-title" style="margin-bottom: 4px">Kết nối Gemini AI</h3>
+              <p style="color: var(--text-secondary); font-size: 14px; margin: 0">Nhập API Key miễn phí từ Google AI Studio để bắt đầu luyện phát âm</p>
+            </div>
+          </div>
+          <div class="api-key-form">
+            <div class="api-key-input-wrap">
+              <input id="geminiApiKey" type="password" placeholder="Dán API Key của bạn vào đây..." />
+              <button class="btn btn-icon" onclick="toggleApiKeyVisibility()" title="Hiện/ẩn key">
+                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <button class="btn btn-primary" onclick="saveApiKey()" id="saveApiKeyBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lưu &amp; Kết nối</button>
+          </div>
+          <div class="api-key-bottom-row">
+            <a href="https://aistudio.google.com/apikey" target="_blank" class="api-key-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Lấy API Key miễn phí tại Google AI Studio →
+            </a>
           </div>
         </div>
-        <div class="api-key-form">
-          <div class="api-key-input-wrap">
-            <input id="geminiApiKey" type="password" placeholder="Dán API Key của bạn vào đây..." />
-            <button class="btn btn-icon" onclick="toggleApiKeyVisibility()" title="Hiện/ẩn key">
-              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
+
+        <!-- State 2: Đã kết nối -->
+        <div id="apiKeyConnectedView" style="display: none;">
+          <div class="api-key-connected">
+            <div class="api-key-connected-left">
+              <div class="api-key-status-icon connected">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="api-key-status-info">
+                <span class="api-key-status-label">Gemini AI đã kết nối</span>
+                <span class="api-key-status-detail" id="apiKeyMasked">API Key: ****</span>
+              </div>
+            </div>
+            <div class="api-key-connected-actions">
+              <button class="btn btn-secondary btn-sm" onclick="testApiKey()" id="testApiKeyBtn" title="Kiểm tra kết nối">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Kiểm tra
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="showChangeApiKey()" title="Đổi API Key">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Đổi Key
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="disconnectApiKey()" title="Ngắt kết nối">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                Ngắt
+              </button>
+            </div>
           </div>
-          <button class="btn btn-primary" onclick="saveApiKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lưu &amp; Kết nối</button>
         </div>
-        <a href="https://aistudio.google.com/apikey" target="_blank" class="api-key-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Lấy API Key miễn phí tại Google AI Studio →
-        </a>
       </div>
 
       <!-- Chat Container -->

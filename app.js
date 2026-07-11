@@ -1423,6 +1423,23 @@ function toggleVoiceRecording() {
 }
 
 // Gemini API Key Management
+function maskApiKey(key) {
+  if (!key) return '****';
+  if (key.length <= 8) return '****' + key.slice(-4);
+  return key.slice(0, 4) + '····' + key.slice(-4);
+}
+
+function showApiKeyFormView() {
+  document.getElementById("apiKeyFormView").style.display = "block";
+  document.getElementById("apiKeyConnectedView").style.display = "none";
+}
+
+function showApiKeyConnectedView() {
+  document.getElementById("apiKeyFormView").style.display = "none";
+  document.getElementById("apiKeyConnectedView").style.display = "block";
+  document.getElementById("apiKeyMasked").textContent = "API Key: " + maskApiKey(geminiApiKey);
+}
+
 function saveApiKey() {
   const keyInput = document.getElementById("geminiApiKey").value.trim();
   if (!keyInput) {
@@ -1432,8 +1449,64 @@ function saveApiKey() {
 
   geminiApiKey = keyInput;
   saveCurrentUserData();
-  document.getElementById("apiKeyCard").style.display = "none";
-  showToast("Kết nối Gemini AI thành công!", "success");
+  showApiKeyConnectedView();
+  showToast("✅ Kết nối Gemini AI thành công!", "success");
+}
+
+function disconnectApiKey() {
+  if (!confirm("Bạn có chắc muốn ngắt kết nối API Key không?")) return;
+  geminiApiKey = "";
+  document.getElementById("geminiApiKey").value = "";
+  saveCurrentUserData();
+  showApiKeyFormView();
+  showToast("🔌 Đã ngắt kết nối Gemini AI.", "success");
+}
+
+function showChangeApiKey() {
+  showApiKeyFormView();
+  document.getElementById("geminiApiKey").value = geminiApiKey;
+  document.getElementById("geminiApiKey").focus();
+  document.getElementById("geminiApiKey").select();
+}
+
+async function testApiKey() {
+  if (!geminiApiKey) {
+    showToast("Chưa có API Key để kiểm tra!", "error");
+    return;
+  }
+
+  const btn = document.getElementById("testApiKeyBtn");
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Đang kiểm tra...';
+  btn.disabled = true;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Say hello in one word" }] }]
+      })
+    });
+
+    if (response.ok) {
+      showToast("✅ API Key hoạt động tốt! Kết nối thành công.", "success");
+    } else if (response.status === 400) {
+      showToast("❌ API Key không hợp lệ. Vui lòng kiểm tra lại.", "error");
+    } else if (response.status === 403) {
+      showToast("🚫 API Key bị từ chối. Kiểm tra quyền truy cập.", "error");
+    } else if (response.status === 429) {
+      showToast("⏳ Vượt quá giới hạn request. Hãy thử lại sau.", "error");
+    } else {
+      showToast(`⚠️ Lỗi ${response.status}: ${response.statusText}`, "error");
+    }
+  } catch (error) {
+    showToast("🌐 Không thể kết nối mạng. Kiểm tra kết nối Internet.", "error");
+  } finally {
+    btn.innerHTML = originalHTML;
+    btn.disabled = false;
+  }
 }
 
 function toggleApiKeyVisibility() {
@@ -1449,12 +1522,10 @@ function toggleApiKeyVisibility() {
 }
 
 function checkApiKeySetup() {
-  const card = document.getElementById("apiKeyCard");
   if (geminiApiKey) {
-    card.style.display = "none";
-    document.getElementById("geminiApiKey").value = geminiApiKey;
+    showApiKeyConnectedView();
   } else {
-    card.style.display = "block";
+    showApiKeyFormView();
   }
 }
 
@@ -1493,24 +1564,46 @@ function appendChatMessage(sender, text, feedback = null) {
 
 // Call Gemini API
 async function askGemini(promptText) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: promptText }] }],
-      generationConfig: { responseMimeType: "application/json" }
-    })
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+  } catch (networkError) {
+    throw new Error("Không thể kết nối mạng. Hãy kiểm tra kết nối Internet của bạn.");
+  }
 
   if (!response.ok) {
-    throw new Error("Không thể kết nối với máy chủ AI. Hãy kiểm tra lại API Key.");
+    if (response.status === 400) {
+      throw new Error("API Key không hợp lệ. Hãy vào phần quản lý API Key để kiểm tra hoặc đổi key mới.");
+    } else if (response.status === 403) {
+      throw new Error("API Key bị từ chối quyền truy cập. Hãy tạo key mới tại Google AI Studio.");
+    } else if (response.status === 429) {
+      throw new Error("Vượt quá giới hạn request miễn phí. Hãy đợi 1 phút rồi thử lại.");
+    } else {
+      throw new Error(`Lỗi máy chủ (${response.status}). Hãy thử lại sau hoặc kiểm tra API Key.`);
+    }
   }
 
   const data = await response.json();
+
+  if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+    throw new Error("AI không trả về kết quả hợp lệ. Hãy thử lại.");
+  }
+
   const textResponse = data.candidates[0].content.parts[0].text;
-  return JSON.parse(textResponse);
+  try {
+    return JSON.parse(textResponse);
+  } catch (parseError) {
+    throw new Error("Không thể xử lý phản hồi từ AI. Hãy thử lại.");
+  }
 }
 
 async function sendVoiceMessage(spokenText) {
